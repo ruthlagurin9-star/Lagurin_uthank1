@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('debtors', function (Blueprint $table) {
@@ -23,14 +20,11 @@ return new class extends Migration
             $table->string('reference');
             $table->string('reference_no', 12);
             $table->string('occupation');
-            $table->decimal('credit_limit',10,2);
+            $table->decimal('credit_limit', 10, 2);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('debtors');

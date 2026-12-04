@@ -8,17 +8,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Loan extends Model
 {
+    protected $fillable = [
+        'debtor_id',
+        'type',
+        'terms',
+        'principal',
+    ];
+
+    // A loan belongs to one debtor
     public function debtor(): BelongsTo
     {
-        return $this->belongsTo(Debtor::class);
+        return $this->belongsTo(Debtor::class, 'debtor_id');
     }
 
+    // A loan has many payment schedules
     public function paymentSchedules(): HasMany
     {
-        return $this->hasMany(PaymentSchedule::class);
+        return $this->hasMany(PaymentSchedule::class, 'loan_id');
     }
 
-    public function getBalanceAttribute() { //balance
-        return $this->paymentSchedules->sum('balance');
+    // Calculate remaining balance
+    public function getBalanceAttribute()
+    {
+        return $this->paymentSchedules()->sum('balance');
     }
 }

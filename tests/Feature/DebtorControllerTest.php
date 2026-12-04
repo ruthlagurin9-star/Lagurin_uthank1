@@ -18,7 +18,11 @@ class DebtorControllerTest extends TestCase
         $response = $this->get(route('debtors.index'));
 
         $response->assertOk()
-            ->assertSeeText('Reyes, Ana')
+            ->assertSeeText('Ana Reyes')
+            ->assertSeeText('Dauis, Bohol')
+            ->assertSeeText('09000000001')
+            ->assertSeeText('₱30,000.00')
+            ->assertSeeText('Action')
             ->assertSee(route('debtors.show', $debtorId));
     }
 
@@ -31,7 +35,7 @@ class DebtorControllerTest extends TestCase
             ->assertSeeText('No debtors to display.');
     }
 
-    public function test_guests_can_open_the_blank_debtor_page(): void
+    public function test_guests_can_view_debtor_details(): void
     {
         $this->withoutVite();
         $debtorId = $this->insertDebtor();
@@ -40,7 +44,10 @@ class DebtorControllerTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('debtors.show')
-            ->assertDontSeeText('Ana Reyes');
+            ->assertSeeText('Ana Reyes')
+            ->assertSeeText('Dauis, Bohol')
+            ->assertSeeText('Teacher')
+            ->assertSeeText('₱30,000.00');
     }
 
     public function test_the_view_page_returns_not_found_for_a_missing_debtor(): void
