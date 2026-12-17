@@ -39,6 +39,7 @@ class DailyCollectionReportTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('reports.daily-collection')
+            ->assertSeeText('The report only shows the payments received within the selected date.')
             ->assertSeeText('TIME')
             ->assertSeeText('DEBTOR NAME')
             ->assertSeeText('AMOUNT')

@@ -25,36 +25,29 @@
         </form>
 
         @if ($date !== null)
-            <section class="flex flex-col gap-3" aria-labelledby="report-results-heading">
-                <div>
-                    <h2 id="report-results-heading" class="text-xl font-semibold">Collections for {{ \Carbon\Carbon::parse($date)->format('F j, Y') }}</h2>
-                    <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
-                        {{ number_format($payments->count()) }} {{ Str::plural('payment', $payments->count()) }}
-                    </p>
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-                    <table class="w-full min-w-[700px] text-left text-sm">
+            <section class="flex flex-col items-start gap-3" aria-label="Daily collection results">
+                <div class="max-w-full overflow-x-auto">
+                    <table class="w-auto border-collapse text-left text-xs">
                         <caption class="sr-only">Payments received on {{ \Carbon\Carbon::parse($date)->format('F j, Y') }}</caption>
-                        <thead class="border-b border-stone-200 bg-stone-50 text-stone-700 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300">
+                        <thead>
                             <tr>
-                                <th scope="col" class="px-5 py-3 font-semibold">TIME</th>
-                                <th scope="col" class="px-5 py-3 font-semibold">DEBTOR NAME</th>
-                                <th scope="col" class="px-5 py-3 text-right font-semibold">AMOUNT</th>
-                                <th scope="col" class="px-5 py-3 font-semibold">PAYMENT ALLOCATION</th>
+                                <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">TIME</th>
+                                <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">DEBTOR NAME</th>
+                                <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">AMOUNT</th>
+                                <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">PAYMENT ALLOCATION</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
+                        <tbody>
                             @forelse ($payments as $payment)
-                                <tr class="align-top hover:bg-stone-50 dark:hover:bg-stone-800/50">
-                                    <td class="whitespace-nowrap px-5 py-4 tabular-nums">
+                                <tr class="align-top">
+                                    <td class="whitespace-nowrap border border-stone-500 px-1 py-0.5 tabular-nums">
                                         {{ \Carbon\Carbon::parse($payment->paid_at)->format('g:i A') }}
                                     </td>
-                                    <th scope="row" class="px-5 py-4 font-semibold">{{ Str::upper($payment->payor) }}</th>
-                                    <td class="whitespace-nowrap px-5 py-4 text-right tabular-nums">
+                                    <th scope="row" class="whitespace-nowrap border border-stone-500 px-1 py-0.5 font-normal">{{ Str::upper($payment->payor) }}</th>
+                                    <td class="whitespace-nowrap border border-stone-500 px-1 py-0.5 tabular-nums">
                                         {{ number_format((float) $payment->amount, 2) }}
                                     </td>
-                                    <td class="px-5 py-4">
+                                    <td class="border border-stone-500 px-1 py-0.5">
                                         <ul class="flex flex-col gap-1">
                                             @forelse ($payment->paidPaymentSchedules->sortBy(fn ($allocation) => $allocation->paymentSchedule->date) as $allocation)
                                                 <li class="whitespace-nowrap">
@@ -72,7 +65,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-5 py-10 text-center text-stone-600 dark:text-stone-400">
+                                    <td colspan="4" class="border border-stone-500 px-1 py-2 text-center">
                                         No payments were received on this date.
                                     </td>
                                 </tr>
@@ -80,6 +73,9 @@
                         </tbody>
                     </table>
                 </div>
+                <p class="text-xs text-stone-600 dark:text-stone-400">
+                    The report only shows the payments received within the selected date.
+                </p>
             </section>
         @endif
     </div>

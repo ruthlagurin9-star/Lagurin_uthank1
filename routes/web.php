@@ -8,7 +8,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::resource('debtors', DebtorController::class)->only(['index', 'show']);
+Route::resource('debtors', DebtorController::class)->only(['index', 'create', 'store', 'show']);
 
 Route::get('reports/daily-collection', [ReportController::class, 'dailyCollection'])
     ->name('reports.daily-collection');

@@ -1,42 +1,98 @@
 <x-layouts.app title="Debtors">
     <div class="flex flex-col gap-5">
-        <div>
-            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Debtors</h1>
-            <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
-                {{ number_format($debtors->total()) }} {{ Str::plural('debtor', $debtors->total()) }}
-            </p>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Debtors</h1>
+            </div>
+            <a href="{{ route('debtors.create') }}"
+                class="inline-flex items-center justify-center rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800">
+                Create Debtor
+            </a>
         </div>
 
+        @if (session('success'))
+            <div class="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-800 dark:border-teal-900 dark:bg-teal-950 dark:text-teal-200"
+                role="status">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <div class="overflow-x-auto rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-            <table class="w-full whitespace-nowrap text-left text-sm">
+            <table class="w-auto border-collapse text-left text-xs">
                 <caption class="sr-only">Debtor directory</caption>
-                <thead class="border-b border-stone-200 bg-stone-50 text-stone-700 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300">
+                <thead>
                     <tr>
-                        <th scope="col" class="px-5 py-3 font-semibold">Name</th>
-                        <th scope="col" class="px-5 py-3 font-semibold">Location</th>
-                        <th scope="col" class="px-5 py-3 font-semibold">Occupation</th>
-                        <th scope="col" class="px-5 py-3 text-right font-semibold">Credit limit</th>
-                        <th scope="col" class="px-5 py-3"><span class="sr-only">Actions</span></th>
+                        <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">TIME</th>
+                        <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">DEBTOR NAME</th>
+                        <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">AMOUNT OF CREDIT</th>
+                        <th scope="col" class="border border-stone-500 px-1 py-0.5 font-semibold">PAYMENT ALLOCATION</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
+                <tbody>
                     @forelse ($debtors as $debtor)
-                        <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/50">
-                            <th scope="row" class="px-5 py-4 font-semibold">{{ $debtor->lname }}, {{ $debtor->fname }}</th>
-                            <td class="px-5 py-4">{{ $debtor->town }}, {{ $debtor->province }}</td>
-                            <td class="px-5 py-4">{{ $debtor->occupation }}</td>
-                            <td class="px-5 py-4 text-right tabular-nums">₱{{ number_format($debtor->credit_limit, 2) }}</td>
-                            <td class="px-5 py-4 text-right">
+                        @php
+                            $paymentAllocations = $debtor->loans
+                                ->flatMap(fn ($loan) => $loan->paymentSchedules->flatMap(
+                                    fn ($schedule) => $schedule->paidPaymentSchedules->map(
+                                        fn ($allocation) => [
+                                            'payment' => $allocation->payment,
+                                            'schedule' => $schedule,
+                                            'allocation' => $allocation,
+                                        ],
+                                    ),
+                                ))
+                                ->groupBy(fn ($item) => $item['payment']->id)
+                                ->sortBy(fn ($allocations) => $allocations->first()['payment']->paid_at);
+                        @endphp
+                        <tr class="align-top">
+                            <td class="whitespace-nowrap border border-stone-500 px-1 py-0.5 text-center tabular-nums">
+                                <ul class="flex flex-col gap-1">
+                                    @forelse ($paymentAllocations as $allocations)
+                                        <li>
+                                            <span class="inline-flex rounded bg-teal-50 px-1.5 py-0.5 font-medium text-teal-800 dark:bg-teal-950 dark:text-teal-200">
+                                                {{ \Carbon\Carbon::parse($allocations->first()['payment']->paid_at)->format('g:i A') }}
+                                            </span>
+                                        </li>
+                                    @empty
+                                        <li class="text-stone-500 dark:text-stone-400">-</li>
+                                    @endforelse
+                                </ul>
+                            </td>
+                            <th scope="row" class="whitespace-nowrap border border-stone-500 px-1 py-0.5 font-normal">
                                 <a href="{{ route('debtors.show', $debtor) }}"
                                     aria-label="View {{ $debtor->fname }} {{ $debtor->lname }}"
-                                    class="rounded-md bg-teal-50 px-3 py-2 font-semibold text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200 dark:hover:bg-teal-900">
-                                    View
+                                    class="hover:underline">
+                                    {{ Str::upper($debtor->fname.' '.$debtor->lname) }}
                                 </a>
+                            </th>
+                            <td class="whitespace-nowrap border border-stone-500 px-1 py-0.5 tabular-nums">
+                                ₱{{ number_format((float) $debtor->credit_limit, 2) }}
+                            </td>
+                            <td class="border border-stone-500 px-1 py-0.5">
+                                <ul class="flex flex-col gap-1">
+                                    @forelse ($paymentAllocations as $allocations)
+                                        <li>
+                                            <ul class="flex flex-col gap-1">
+                                                @foreach ($allocations as $item)
+                                                    <li class="whitespace-nowrap">
+                                                        {{ \Carbon\Carbon::parse($item['schedule']->date)->format('M Y') }}
+                                                        {{ number_format((float) $item['allocation']->amount, 2) }}
+                                                        Bal: {{ $item['schedule']->balance === null
+                                                        ? '-'
+                                                            : number_format((float) $item['schedule']->balance, 2) }}
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </li>
+                                    @empty
+                                        <li class="text-stone-500 dark:text-stone-400">No payment allocations</li>
+                                    @endforelse
+                                </ul>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-10 text-center text-stone-600 dark:text-stone-400">No debtors to display.</td>
+                            <td colspan="4" class="border border-stone-500 px-1 py-2 text-center text-stone-600 dark:text-stone-400">No debtors to display.</td>
                         </tr>
                     @endforelse
                 </tbody>
